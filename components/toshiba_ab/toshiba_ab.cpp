@@ -107,6 +107,7 @@ uint8_t get_fan_bit_mask_for_mode(uint8_t mode) {
     case MODE_COOL:
     case MODE_DRY:
     case MODE_FAN_ONLY:
+      return 0b00100000;
       return 0b00010000 | 0b00001000;
   }
 
@@ -550,7 +551,7 @@ void write_set_parameter_flags(struct DataFrame *command, uint8_t remote_address
   if (hm_variant) {
     uint8_t payload[9] = {
         static_cast<uint8_t>(state->mode | set_flags),
-        static_cast<uint8_t>(state->fan | get_fan_bit_mask_for_mode(state->mode)),
+        static_cast<uint8_t>((state->fan << 1) | get_fan_bit_mask_for_mode(state->mode)),
         temp_celcius_to_payload(state->target_temp),
         EMPTY_DATA,
         get_heat_cool_bits(state->mode),
@@ -563,7 +564,7 @@ void write_set_parameter_flags(struct DataFrame *command, uint8_t remote_address
   } else {
     uint8_t payload[6] = {
         static_cast<uint8_t>(state->mode | set_flags),
-        static_cast<uint8_t>(state->fan | get_fan_bit_mask_for_mode(state->mode)),
+        static_cast<uint8_t>((state->fan << 1) | get_fan_bit_mask_for_mode(state->mode)),
         temp_celcius_to_payload(state->target_temp),
         EMPTY_DATA,
         get_heat_cool_bits(state->mode),
@@ -586,7 +587,7 @@ void write_set_parameter_flags_tu2c(struct DataFrame *command, uint8_t remote_ad
   command->raw[4] = tu2c_header_marker_msb;
   command->raw[5] = tu2c_header_marker_lsb;
   command->raw[6] = static_cast<uint8_t>(state->mode | set_flags);
-  command->raw[7] = static_cast<uint8_t>(state->fan | get_fan_bit_mask_for_mode(state->mode));
+  command->raw[7] = static_cast<uint8_t>((state->fan << 1) | get_fan_bit_mask_for_mode(state->mode));
   command->raw[8] = temp_celcius_to_payload(state->target_temp);
   command->raw[9] = EMPTY_DATA;
   command->raw[10] = get_heat_cool_bits(state->mode);
