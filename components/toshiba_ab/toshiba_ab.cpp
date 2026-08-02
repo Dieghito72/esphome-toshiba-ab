@@ -103,6 +103,7 @@ uint8_t get_fan_bit_mask_for_mode(uint8_t mode) {
   switch (mode) {
     case MODE_HEAT:
     case MODE_AUTO:
+      return 0b00100000;
       return 0b00100000 | 0b00001000;
     case MODE_COOL:
     case MODE_DRY:
